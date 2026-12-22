@@ -17,10 +17,57 @@ if (burger) {
   });
 }
 
-// Форма прототипа: заявка не отправляется, показываем подтверждение
+// Форма: собирает готовое сообщение и открывает Telegram Павла. Сам сайт данные не хранит
 document.querySelectorAll('form.req').forEach(f => {
-  f.addEventListener('submit', e => { e.preventDefault(); f.classList.add('sent'); });
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    const d = new FormData(f);
+    const lines = ['Здравствуйте, Павел! Хочу проверить дату.', 'Формат: ' + d.get('format')];
+    if (d.get('date')) lines.push('Дата: ' + d.get('date').split('-').reverse().join('.'));
+    lines.push('Имя: ' + d.get('name').trim(), 'Телефон: ' + d.get('phone').trim(), 'Согласие на обработку персональных данных даю.');
+    const url = 'https://t.me/kuchrp?text=' + encodeURIComponent(lines.join('\n'));
+    f.querySelector('.tg').href = url;
+    f.classList.add('sent');
+    window.open(url, '_blank', 'noopener');
+  });
 });
+
+// Cookie: выбор хранится в браузере, статистика включается только после «Принять»
+const METRIKA_ID = ''; // номер счётчика Яндекс Метрики; пока пусто, статистики на сайте нет
+const store = {
+  get() { try { return localStorage.getItem('pk-cookie'); } catch { return null; } },
+  set(v) { try { localStorage.setItem('pk-cookie', v); } catch { /* хранение запрещено в браузере */ } },
+};
+function startStats() {
+  if (!METRIKA_ID || window.ym) return;
+  window.ym = function () { (window.ym.a = window.ym.a || []).push(arguments); };
+  window.ym.l = Date.now();
+  const s = document.createElement('script');
+  s.async = true;
+  s.src = 'https://mc.yandex.ru/metrika/tag.js';
+  document.head.append(s);
+  window.ym(METRIKA_ID, 'init', { clickmap: true, trackLinks: true, accurateTrackBounce: true });
+}
+function askCookie() {
+  if (document.querySelector('.cookie')) return;
+  const b = document.createElement('section');
+  b.className = 'cookie';
+  b.setAttribute('aria-label', 'Уведомление о cookie');
+  b.innerHTML = '<p>Сайт использует необходимые файлы cookie, а cookie статистики — только с вашего согласия. <a href="cookies.html">Подробнее</a></p><div><button class="btn btn-p" data-v="all">Принять</button><button class="btn btn-s" data-v="need">Только необходимые</button></div>';
+  b.addEventListener('click', e => {
+    const v = e.target.dataset.v;
+    if (!v) return;
+    const before = store.get();
+    store.set(v);
+    b.remove();
+    if (v === 'all') startStats();
+    else if (before === 'all' && window.ym) location.reload();
+  });
+  document.body.append(b);
+}
+if (store.get() === 'all') startStats();
+else if (!store.get()) askCookie();
+document.querySelectorAll('[data-cookie-settings]').forEach(x => x.addEventListener('click', askCookie));
 
 // Видео: своя кнопка запуска, одновременно играет только одно
 document.querySelectorAll('.vcard').forEach(card => {
