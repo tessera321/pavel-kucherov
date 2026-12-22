@@ -314,7 +314,7 @@ footer a:hover{color:var(--accent)}
 }
 
 /* логотипы: всегда 3×3 */
-.logos{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:64px}
+.logos{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:24px}
 .logos li{background:#fff;height:156px;display:grid;place-items:center;padding:16px}
 .logos img{width:168px;height:76px;max-width:100%;object-fit:contain}
 .logos img[src*="arena"],.logos img[src*="academy"],.logos img[src*="farm"]{height:108px}
@@ -347,7 +347,7 @@ form.req .agree a:hover,form.req .ok a:hover{color:var(--accent)}
 .cookie div{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
 .cookie .btn{padding:12px 20px;font-size:15px}
 @media (max-width:700px){
-  .logos{margin-bottom:44px}
+  .logos{margin-bottom:16px}
   .logos li{height:104px;padding:12px}
   .logos img{height:52px}
   .logos img[src*="arena"],.logos img[src*="academy"],.logos img[src*="farm"]{height:72px}
@@ -368,3 +368,41 @@ form.req .agree a:hover,form.req .ok a:hover{color:var(--accent)}
 a[href^="tel:"]{white-space:nowrap}
 @media (min-width:701px) and (max-width:1100px){.door .in{left:26px;right:26px;bottom:30px}.door h2{font-size:clamp(27px,3.6vw,38px)}}
 @media (min-width:701px) and (max-width:1100px){.door{aspect-ratio:2/3}.door::after{background:linear-gradient(180deg,rgba(15,16,20,0) 22%,rgba(15,16,20,.68) 48%,rgba(15,16,20,.92))}}
+
+/* официальная страница: широкий первый экран */
+.s-hero.wide .wrap{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:40px 64px;align-items:end}
+.s-hero.wide h1{margin:0;font-size:clamp(40px,4.4vw,62px)}
+@media (min-width:1800px){.s-hero.wide h1{font-size:76px}}
+.s-hero.wide .lead{margin:0}
+.s-hero.wide .actions{margin-top:28px}
+.s-hero.wide figure{grid-column:1/-1;border-radius:var(--r);overflow:hidden}
+.s-hero.wide figure img{width:100%;height:auto;aspect-ratio:2/1;object-fit:cover;object-position:50% 30%}
+.s-hero.wide .facts{grid-column:1/-1;margin:0;padding:0;border:0;max-width:none}
+
+
+/* ведомства и организации: логотип с подписью */
+.orgs{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.orgs li{background:#fff;padding:30px 22px 28px}
+.orgs i{display:grid;place-items:center;height:104px;margin-bottom:26px}
+.orgs img{max-width:100%;width:auto;height:92px;object-fit:contain}
+.orgs img[src*="rubin"]{height:76px}
+.orgs img[src*="shchuka"]{width:100%;height:auto}
+.orgs div{font-weight:600;font-size:16px;line-height:1.35;text-align:center;text-wrap:balance}
+.orgs small{display:block;margin-top:8px;font-weight:400;font-size:14px;color:var(--muted)}
+@media (max-width:1100px){
+  .s-hero.wide .wrap{grid-template-columns:minmax(0,1fr);gap:32px}
+  .orgs{grid-template-columns:1fr}
+  .orgs li{display:grid;grid-template-columns:190px minmax(0,1fr);gap:28px;align-items:center;padding:18px 26px}
+  .orgs i{height:80px;margin:0}
+  .orgs img{height:72px}.orgs img[src*="rubin"]{height:64px}
+  .orgs div{text-align:left;font-size:17px}
+}
+@media (max-width:700px){
+  .s-hero.wide h1{font-size:min(42px,8.4vw)}
+  .s-hero.wide figure img{aspect-ratio:4/3;object-position:88% 50%}
+
+  .orgs li{grid-template-columns:104px minmax(0,1fr);gap:18px;padding:16px}
+  .orgs i{height:60px}.orgs img{height:56px}.orgs img[src*="rubin"]{height:auto;width:100%}
+  .orgs div{font-size:16px}
+}
+@media (max-width:380px){.orgs li{grid-template-columns:82px minmax(0,1fr);gap:14px;padding:14px}.orgs div{font-size:15px}}
