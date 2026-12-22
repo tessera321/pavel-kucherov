@@ -24,7 +24,7 @@ document.querySelectorAll('form.req').forEach(f => {
     const d = new FormData(f);
     const lines = ['Здравствуйте, Павел! Хочу проверить дату.', 'Формат: ' + d.get('format')];
     if (d.get('date')) lines.push('Дата: ' + d.get('date').split('-').reverse().join('.'));
-    lines.push('Имя: ' + d.get('name').trim(), 'Телефон: ' + d.get('phone').trim(), 'Согласие на обработку персональных данных даю.');
+    lines.push('Телефон: ' + d.get('phone').trim(), 'Согласие на обработку персональных данных даю.');
     const url = 'https://t.me/kuchrp?text=' + encodeURIComponent(lines.join('\n'));
     f.querySelector('.tg').href = url;
     f.classList.add('sent');
