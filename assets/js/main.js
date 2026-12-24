@@ -33,6 +33,7 @@ document.querySelectorAll('form.req').forEach(f => {
 });
 
 // Cookie: выбор хранится в браузере, статистика включается только после «Принять»
+const COOKIE_PAGE = new URL('../../cookies.html', document.currentScript.src).href; // верный адрес с любой страницы
 const METRIKA_ID = ''; // номер счётчика Яндекс Метрики; пока пусто, статистики на сайте нет
 const store = {
   get() { try { return localStorage.getItem('pk-cookie'); } catch { return null; } },
@@ -53,7 +54,7 @@ function askCookie() {
   const b = document.createElement('section');
   b.className = 'cookie';
   b.setAttribute('aria-label', 'Уведомление о cookie');
-  b.innerHTML = '<p>Сайт использует необходимые файлы cookie, а cookie статистики — только с вашего согласия. <a href="cookies.html">Подробнее</a></p><div><button class="btn btn-p" data-v="all">Принять</button><button class="btn btn-s" data-v="need">Только необходимые</button></div>';
+  b.innerHTML = '<p>Сайт использует необходимые файлы cookie, а cookie статистики — только с вашего согласия. <a href="' + COOKIE_PAGE + '">Подробнее</a></p><div><button class="btn btn-p" data-v="all">Принять</button><button class="btn btn-s" data-v="need">Только необходимые</button></div>';
   b.addEventListener('click', e => {
     const v = e.target.dataset.v;
     if (!v) return;

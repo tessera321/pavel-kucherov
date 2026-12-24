@@ -1,0 +1,51 @@
+# Павел Кучеров — pavelkucherov.ru (Timeweb, Apache за nginx)
+Options -Indexes
+AddDefaultCharset UTF-8
+AddCharset UTF-8 .txt .xml
+ErrorDocument 404 /404.html
+
+RewriteEngine On
+
+# Проверка Let's Encrypt — без перенаправлений
+RewriteRule ^\.well-known/acme-challenge/ - [L]
+
+# HTTPS снимает nginx и передаёт X-Forwarded-Proto. Перевод http → https включается
+# в панели Timeweb («Перенаправлять на HTTPS»), здесь протокол только сохраняется.
+RewriteRule ^ - [E=PROTO:http]
+RewriteCond %{HTTPS} =on [OR]
+RewriteCond %{HTTP:X-Forwarded-Proto} ^https$ [NC]
+RewriteRule ^ - [E=PROTO:https]
+
+# Один адрес сайта: без www
+RewriteCond %{HTTP_HOST} ^www\. [NC]
+RewriteRule ^ %{ENV:PROTO}://pavelkucherov.ru%{REQUEST_URI} [R=301,L,NE]
+
+# Служебные файлы не отдаём
+RewriteRule (^|/)\.(?!well-known) - [R=404,L]
+
+# /index.html → /
+RewriteCond %{THE_REQUEST} \s/+index\.html[\s?]
+RewriteRule ^ %{ENV:PROTO}://pavelkucherov.ru/ [R=301,L,NE]
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType text/css "access plus 1 month"
+  ExpiresByType application/javascript "access plus 1 month"
+  ExpiresByType text/javascript "access plus 1 month"
+  ExpiresByType image/jpeg "access plus 1 month"
+  ExpiresByType image/png "access plus 1 month"
+  ExpiresByType image/svg+xml "access plus 1 month"
+  ExpiresByType video/mp4 "access plus 1 month"
+  ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml application/xml application/javascript text/javascript image/svg+xml
+</IfModule>
