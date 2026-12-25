@@ -297,6 +297,7 @@ footer a:hover{color:var(--accent)}
   .gallery{columns:2;column-gap:10px}.gallery img{margin-bottom:10px}
   .tiles{grid-template-columns:1fr;grid-auto-rows:minmax(340px,auto)}
   .tile.big{grid-row:auto}
+  h2{font-size:calc(min(34px,8.2vw) * var(--hk))}
   form.req{grid-template-columns:1fr}
   form.req .send .btn{flex:1 1 100%;padding-inline:16px}
   .contact-card,.org-card{padding:28px 22px}
