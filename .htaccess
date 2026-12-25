@@ -9,23 +9,23 @@ RewriteEngine On
 # Проверка Let's Encrypt — без перенаправлений
 RewriteRule ^\.well-known/acme-challenge/ - [L]
 
-# HTTPS снимает nginx и передаёт X-Forwarded-Proto. Перевод http → https включается
-# в панели Timeweb («Перенаправлять на HTTPS»), здесь протокол только сохраняется.
+# HTTPS снимает nginx и передаёт X-Forwarded-Proto
 RewriteRule ^ - [E=PROTO:http]
 RewriteCond %{HTTPS} =on [OR]
 RewriteCond %{HTTP:X-Forwarded-Proto} ^https$ [NC]
 RewriteRule ^ - [E=PROTO:https]
 
-# Один адрес сайта: без www
+# Один адрес сайта: https и без www
+RewriteCond %{ENV:PROTO} =http [OR]
 RewriteCond %{HTTP_HOST} ^www\. [NC]
-RewriteRule ^ %{ENV:PROTO}://pavelkucherov.ru%{REQUEST_URI} [R=301,L,NE]
+RewriteRule ^ https://pavelkucherov.ru%{REQUEST_URI} [R=301,L,NE]
 
 # Служебные файлы не отдаём
 RewriteRule (^|/)\.(?!well-known) - [R=404,L]
 
 # /index.html → /
 RewriteCond %{THE_REQUEST} \s/+index\.html[\s?]
-RewriteRule ^ %{ENV:PROTO}://pavelkucherov.ru/ [R=301,L,NE]
+RewriteRule ^ https://pavelkucherov.ru/ [R=301,L,NE]
 
 <IfModule mod_headers.c>
   Header always set X-Content-Type-Options "nosniff"

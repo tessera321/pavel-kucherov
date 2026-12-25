@@ -17,18 +17,51 @@ if (burger) {
   });
 }
 
-// Форма: собирает готовое сообщение и открывает Telegram Павла. Сам сайт данные не хранит
+// Форма: сайт сам отправляет заявку Павлу на почту. Если не вышло, предлагает телефон и Telegram с готовым текстом
 document.querySelectorAll('form.req').forEach(f => {
-  f.addEventListener('submit', e => {
+  const btn = f.querySelector('button[type=submit]'), ok = f.querySelector('.ok'), err = f.querySelector('.err');
+  const label = btn.textContent;
+  const fail = (text, withContacts) => {
+    err.textContent = text;
+    if (withContacts) {
+      const d = new FormData(f);
+      const lines = ['Здравствуйте, Павел! Хочу проверить дату.', 'Формат: ' + d.get('format')];
+      if (d.get('date')) lines.push('Дата: ' + d.get('date').split('-').reverse().join('.'));
+      lines.push('Телефон: ' + d.get('phone').trim());
+      err.insertAdjacentHTML('beforeend', ' Позвоните: <a href="tel:+79995412771">+7&nbsp;999&nbsp;541-27-71</a> или <a class="tg" target="_blank" rel="noopener">напишите в&nbsp;Telegram</a>, текст уже готов.');
+      err.querySelector('.tg').href = 'https://t.me/kuchrp?text=' + encodeURIComponent(lines.join('\n'));
+    }
+    f.classList.add('failed');
+  };
+  f.addEventListener('submit', async e => {
     e.preventDefault();
-    const d = new FormData(f);
-    const lines = ['Здравствуйте, Павел! Хочу проверить дату.', 'Формат: ' + d.get('format')];
-    if (d.get('date')) lines.push('Дата: ' + d.get('date').split('-').reverse().join('.'));
-    lines.push('Телефон: ' + d.get('phone').trim(), 'Согласие на обработку персональных данных даю.');
-    const url = 'https://t.me/kuchrp?text=' + encodeURIComponent(lines.join('\n'));
-    f.querySelector('.tg').href = url;
-    f.classList.add('sent');
-    window.open(url, '_blank', 'noopener');
+    if (btn.disabled) return;
+    f.classList.remove('sent', 'failed');
+    if (f.elements.phone.value.replace(/\D/g, '').length < 10) {
+      fail('Проверьте номер телефона: в нём должно быть не меньше 10 цифр.');
+      f.elements.phone.focus();
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = 'Отправляю…';
+    const stop = new AbortController();
+    const timer = setTimeout(() => stop.abort(), 20000);
+    try {
+      const r = await fetch(f.action, { method: 'POST', body: new FormData(f), headers: { Accept: 'application/json' }, signal: stop.signal });
+      const a = await r.json().catch(() => ({}));
+      if (r.ok && a.ok) {
+        ok.textContent = 'Заявка отправлена. Я отвечу в течение дня.';
+        f.classList.add('sent');
+        f.reset();
+      } else if (r.status === 422 && a.text) fail(a.text);
+      else fail('Не получилось отправить заявку.', true);
+    } catch {
+      fail('Не получилось отправить заявку.', true);
+    } finally {
+      clearTimeout(timer);
+      btn.disabled = false;
+      btn.textContent = label;
+    }
   });
 });
 
